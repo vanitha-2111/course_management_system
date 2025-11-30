@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Course Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f4f4f0 0%, #f0eef2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: rgba(90, 127, 146, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #e0dfd9, #f2f3f0);
+        }
+
+        h1, .dashboard-header h2 {
+            text-align: center;
+            color: #0e0f0e;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #0e0e0e;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #717793;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #393a3c 0%, #3b393f 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(55, 55, 57, 0.4);
+        }
+
+        .btn-secondary {
+            background: #2a2c2d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f, #a8e6cf);
+            color: white;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 10px 25px rgba(86, 171, 47, 0.4);
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            color: white;
+            margin: 0 10px;
+        }
+
+        .role-student { background: linear-gradient(135deg, #add1db, #24bbee); }
+        .role-educator { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .role-admin { background: linear-gradient(135deg, #3e4040, #5f5e5e); }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .courses-list, .users-list, .assignments-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid #e1e5e9;
+        }
+
+        .course-item, .user-item, .assignment-item {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .course-item:last-child, .user-item:last-child, .assignment-item:last-child {
+            border-bottom: none;
+        }
+
+        .course-item:hover, .user-item:hover, .assignment-item:hover {
+            background: #f8f9fa;
+        }
+
+        .item-content {
+            flex: 1;
+        }
+
+        .item-actions {
+            margin-left: 15px;
+            flex-shrink: 0;
+        }
+
+        .file-input-group {
+            border: 2px dashed #e1e5e9;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .file-input-group:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        .file-input-group.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active { background: #d4edda; color: #155724; }
+        .status-inactive { background: #f8d7da; color: #721c24; }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                padding: 20px;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            .course-item, .user-item, .assignment-item {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Auth Section -->
+        <div id="auth-section" class="container">
+            <h1>Course Management System</h1>
+            <div id="alert-container"></div>
+            
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="role">Role:</label>
+                    <select id="role" required>
+                        <option value="">Select Role</option>
+                        <option value="student">Student</option>
+                        <option value="educator">Educator</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="name">Full Name:</label>
+                    <input type="text" id="name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" required>
+                </div>
+                
+                <div style="display: flex; gap: 15px;">
+                    <button type="submit" class="btn btn-primary" id="signup-btn">Sign Up</button>
+                    <button type="button" class="btn btn-secondary" id="login-btn">Login</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Dashboards -->
+        <div id="dashboards">
+            <!-- Student Dashboard -->
+            <div id="student-dashboard" class="dashboard">
+                <div class="container">
+                    <div class="dashboard-header">
+                        <h2>Student Dashboard</h2>
+                        <span class="role-badge role-student">Student</span>
+                        <button onclick="logout()" class="btn btn-secondary">Logout</button>
+                    </div>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3>Available Courses</h3>
+                            <div id="available-courses" class="courses-list">
+                                <div style="padding: 20px; text-align: center; color: #999;">No courses available</div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>My Courses</h3>
+                            <div id="enrolled-courses" class="courses-list">
+                                <div style="padding: 20px; text-align: center; color: #999;">No enrolled courses</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Educator Dashboard -->
+            <div id="educator-dashboard" class="dashboard">
+                <div class="container">
+                    <div class="dashboard-header">
+                        <h2>Educator Dashboard</h2>
+                        <span class="role-badge role-educator">Educator</span>
+                        <button onclick="logout()" class="btn btn-secondary">Logout</button>
+                    </div>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3>Create New Course</h3>
+                            <form id="create-course-form">
+                                <div class="form-group">
+                                    <input type="text" id="course-name" placeholder="Course Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <textarea id="course-desc" placeholder="Course Description" rows="3" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Create Course</button>
+                            </form>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>My Courses</h3>
+                            <div id="all-courses" class="courses-list">
+                                <div style="padding: 20px; text-align: center; color: #999;">No courses created</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>Add Assignment</h3>
+                        <form id="add-assignment-form">
+                            <div class="form-group">
+                                <select id="assignment-course" required>
+                                    <option value="">Select Course</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="assignment-title" placeholder="Assignment Title" required>
+                            </div>
+                            <div class="form-group">
+                                <textarea id="assignment-desc" placeholder="Assignment Description" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Upload File/Link (Optional):</label>
+                                <div class="file-input-group" id="file-dropzone">
+                                    <input type="file" id="assignment-file" accept="image/*,.pdf,.doc,.docx" style="display: none;">
+                                    <p>📎 Drop file here or click to browse (Images, PDF, Docs)</p>
+                                    <p>Or paste a URL:</p>
+                                    <input type="url" id="assignment-link" placeholder="https://example.com/file.pdf" style="margin-top: 10px;">
+                                    <div id="file-preview"></div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Assignment</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="admin-dashboard" class="dashboard">
+                <div class="container">
+                    <div class="dashboard-header">
+                        <h2>Admin Dashboard</h2>
+                        <span class="role-badge role-admin">Admin</span>
+                        <button onclick="logout()" class="btn btn-secondary">Logout</button>
+                    </div>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3>All Students</h3>
+                            <div id="admin-students" class="users-list"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>All Educators</h3>
+                            <div id="admin-educators" class="users-list"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="cards-grid">
+                        <div class="card">
+                            <h3>All Courses</h3>
+                            <div id="admin-courses" class="courses-list"></div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3>Activity History</h3>
+                            <div id="activity-history" class="users-list" style="max-height: 400px;">
+                                <div style="padding: 20px; text-align: center; color: #999;">No activity recorded</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global state management
+        let currentUser = null;
+        let currentRole = null;
+
+        // Initialize app on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Event listeners
+            document.getElementById('auth-form').addEventListener('submit', handleSignup);
+            document.getElementById('login-btn').addEventListener('click', handleLogin);
+            document.getElementById('create-course-form').addEventListener('submit', handleCreateCourse);
+            document.getElementById('add-assignment-form').addEventListener('submit', handleAddAssignment);
+            
+            // File upload handling
+            setupFileUpload();
+
+            // Load initial data
+            loadAllData();
+        });
+
+        // File Upload Setup
+        function setupFileUpload() {
+            const dropzone = document.getElementById('file-dropzone');
+            const fileInput = document.getElementById('assignment-file');
+            const preview = document.getElementById('file-preview');
+
+            // Click to upload
+            dropzone.addEventListener('click', () => fileInput.click());
+
+            // Drag and drop
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('dragover');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+        }
+
+        function handleFileSelect(file) {
+            const preview = document.getElementById('file-preview');
+            const fileName = file.name;
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            
+            preview.innerHTML = `
+                <div style="background: #e8f5e8; padding: 10px; border-radius: 8px; margin-top: 10px;">
+                    <strong>${fileName}</strong> (${fileSize}MB)
+                    <button type="button" onclick="clearFilePreview()" style="float: right; background: #dc3545; color: white; border: none; border-radius: 4px; padding: 4px 8px; cursor: pointer;">×</button>
+                </div>
+            `;
+        }
+
+        function clearFilePreview() {
+            document.getElementById('file-preview').innerHTML = '';
+            document.getElementById('assignment-file').value = '';
+        }
+
+        // Utility Functions
+        function showAlert(message, type = 'success', containerId = 'alert-container') {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => container.innerHTML = '', 5000);
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.dashboard').forEach(d => d.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('auth-section').style.display = 'none';
+        }
+
+        function hideAllSections() {
+            document.querySelectorAll('.dashboard').forEach(d => d.classList.remove('active'));
+            document.getElementById('auth-section').style.display = 'block';
+        }
+
+        // Data Management Functions
+        function getUsers(role) {
+            try {
+                return JSON.parse(localStorage.getItem(`users_${role}`) || '[]');
+            } catch (e) {
+                console.error("Error loading users:", e);
+                return [];
+            }
+        }
+
+        function saveUsers(role, users) {
+            try {
+                localStorage.setItem(`users_${role}`, JSON.stringify(users));
+            } catch (e) {
+                console.error("Error saving users:", e);
+            }
+        }
+
+        function getCourses() {
+            try {
+                return JSON.parse(localStorage.getItem('courses') || '[]');
+            } catch (e) {
+                console.error("Error loading courses:", e);
+                return [];
+            }
+        }
+
+        function saveCourses(courses) {
+            try {
+                localStorage.setItem('courses', JSON.stringify(courses));
+            } catch (e) {
+                console.error("Error saving courses:", e);
+            }
+        }
+
+        function getUserById(userId, role) {
+            const users = getUsers(role);
+            return users.find(u => u.id === userId);
+        }
+
+        function addActivityLog(message) {
+            try {
+                const history = JSON.parse(localStorage.getItem('activity_history') || '[]');
+                history.unshift(`${new Date().toLocaleString()}: ${message}`);
+                if (history.length > 100) history.pop();
+                localStorage.setItem('activity_history', JSON.stringify(history));
+            } catch (e) {
+                console.error("Error logging activity:", e);
+            }
+        }
+
+        // Auth Functions
+        function handleSignup(e) {
+            e.preventDefault();
+            const role = document.getElementById('role').value;
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!role || !name || !email || !password) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+
+            const users = getUsers(role);
+            const existingUser = users.find(u => u.email === email);
+
+            if (existingUser) {
+                showAlert('User already exists!', 'error');
+                return;
+            }
+
+            const newUser = { 
+                id: Date.now(), 
+                name, 
+                email, 
+                password,
+                status: 'active',
+                joinedAt: new Date().toISOString()
+            };
+            users.push(newUser);
+            saveUsers(role, users);
+            addActivityLog(`New ${role}: ${name} (${email}) registered`);
+
+            showAlert('Account created successfully!');
+            document.getElementById('auth-form').reset();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('role').value;
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!role || !email || !password) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+
+            const users = getUsers(role);
+            const user = users.find(u => u.email === email && u.password === password && u.status === 'active');
+
+            if (!user) {
+                showAlert('Invalid credentials or inactive account', 'error');
+                return;
+            }
+
+            currentUser = user;
+            currentRole = role;
+            showSection(`${role}-dashboard`);
+            loadDashboardData();
+            showAlert(`Welcome back, ${user.name}!`, 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            currentRole = null;
+            hideAllSections();
+            document.getElementById('auth-form').reset();
+            document.getElementById('file-preview').innerHTML = '';
+        }
+
+        // Dashboard Data Loading
+        function loadAllData() {
+            updateAssignmentCourseDropdown();
+        }
+
+        function loadDashboardData() {
+            if (currentRole === 'student') loadStudentData();
+            else if (currentRole === 'educator') loadEducatorData();
+            else if (currentRole === 'admin') loadAdminData();
+        }
+
+        function loadStudentData() {
+            const courses = getCourses();
+            const enrolledCourses = courses.filter(course => 
+                course.students && course.students.includes(currentUser.id)
+            );
+            
+            updateCourseList('available-courses', courses.filter(c => 
+                !c.students || !c.students.includes(currentUser.id)
+            ), true);
+            
+            updateCourseList('enrolled-courses', enrolledCourses);
+        }
+
+        function loadEducatorData() {
+            const courses = getCourses().filter(course => course.educatorId === currentUser.id);
+            updateCourseList('all-courses', courses);
+            updateAssignmentCourseDropdown();
+        }
+
+        function loadAdminData() {
+            updateUserList('admin-students', getUsers('student'));
+            updateUserList('admin-educators', getUsers('educator'));
+            updateCourseList('admin-courses', getCourses());
+            updateActivityHistory();
+        }
+
+        // UI Update Functions
+        function updateCourseList(containerId, courses, showJoinBtn = false) {
+            const container = document.getElementById(containerId);
+            if (courses.length === 0) {
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No courses available</div>';
+                return;
+            }
+
+            container.innerHTML = courses.map(course => {
+                const educator = getUserById(course.educatorId, 'educator');
+                const assignments = course.assignments || [];
+                const assignmentLinks = assignments.map(a => {
+                    if (a.file) return `<a href="#" onclick="alert('File: ${a.file.name}'); return false;">📄 ${a.file.name}</a>`;
+                    if (a.link) return `<a href="${a.link}" target="_blank">🔗 ${a.link}</a>`;
+                    return '';
+                }).join(', ');
+
+                return `
+                    <div class="course-item">
+                        <div class="item-content">
+                            <strong>${course.name}</strong>
+                            <br><small>${course.description}</small>
+                            <br><small>👨‍🏫 By: ${educator ? educator.name : 'Unknown'}</small>
+                            ${assignments.length > 0 ? `<br><small>📋 Assignments: ${assignmentLinks}</small>` : ''}
+                            ${course.students ? `<br><small>👥 Students: ${course.students.length}</small>` : ''}
+                        </div>
+                        ${showJoinBtn ? 
+                            `<div class="item-actions">
+                                <button onclick="joinCourse(${course.id})" class="btn btn-success" style="padding: 8px 16px; font-size: 14px;">Join</button>
+                            </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateUserList(containerId, users) {
+            const container = document.getElementById(containerId);
+            if (users.length === 0) {
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No users</div>';
+                return;
+            }
+
+            container.innerHTML = users.map(user => `
+                <div class="user-item">
+                    <div class="item-content">
+                        <strong>${user.name}</strong>
+                        <br><small>${user.email}</small>
+                        <span class="status-badge ${user.status || 'status-active'}">${user.status || 'active'}</span>
+                        <br><small>Joined: ${new Date(user.joinedAt).toLocaleDateString()}</small>
+                    </div>
+                    <div class="item-actions">
+                        <small>ID: ${user.id}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAssignmentCourseDropdown() {
+            if (!currentUser) return;
+            const courses = getCourses().filter(c => c.educatorId === currentUser.id);
+            const select = document.getElementById('assignment-course');
+            select.innerHTML = '<option value="">Select Course</option>' + 
+                courses.map(course => `<option value="${course.id}">${course.name}</option>`).join('');
+        }
+
+        function updateActivityHistory() {
+            try {
+                const history = JSON.parse(localStorage.getItem('activity_history') || '[]');
+                const container = document.getElementById('activity-history');
+                if (history.length === 0) {
+                    container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No activity recorded</div>';
+                    return;
+                }
+
+                container.innerHTML = history.map(entry => `
+                    <div class="user-item">
+                        <div class="item-content">
+                            <small>${entry}</small>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error("Error updating activity history:", e);
+            }
+        }
+
+        // Action Functions
+        function joinCourse(courseId) {
+            try {
+                const courses = getCourses();
+                const courseIndex = courses.findIndex(c => c.id === courseId);
+                if (courseIndex === -1) return;
+                
+                const course = courses[courseIndex];
+                if (!course.students) course.students = [];
+                if (course.students.includes(currentUser.id)) {
+                    showAlert('Already enrolled in this course!', 'error');
+                    return;
+                }
+                
+                course.students.push(currentUser.id);
+                saveCourses(courses);
+                addActivityLog(`${currentUser.name} (Student) joined course: ${course.name}`);
+                
+                loadDashboardData();
+                showAlert('Successfully joined course!');
+            } catch (e) {
+                console.error("Error joining course:", e);
+                showAlert('An error occurred while joining the course.', 'error');
+            }
+        }
+
+        function handleCreateCourse(e) {
+            e.preventDefault();
+            const name = document.getElementById('course-name').value.trim();
+            const description = document.getElementById('course-desc').value.trim();
+
+            if (!name || !description) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+
+            const courses = getCourses();
+            const newCourse = {
+                id: Date.now(),
+                name,
+                description,
+                educatorId: currentUser.id,
+                students: [],
+                assignments: [],
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+
+            courses.push(newCourse);
+            saveCourses(courses);
+            addActivityLog(`${currentUser.name} (Educator) created course: ${name}`);
+            
+            document.getElementById('create-course-form').reset();
+            loadEducatorData();
+            showAlert('Course created successfully!');
+        }
+
+        function handleAddAssignment(e) {
+            e.preventDefault();
+            const courseId = parseInt(document.getElementById('assignment-course').value);
+            const title = document.getElementById('assignment-title').value.trim();
+            const description = document.getElementById('assignment-desc').value.trim();
+            const fileInput = document.getElementById('assignment-file');
+            const linkInput = document.getElementById('assignment-link');
+
+            if (!courseId || !title || !description) {
+                showAlert('Please fill all required fields', 'error');
+                return;
+            }
+
+            const courses = getCourses();
+            const courseIndex = courses.findIndex(c => c.id === courseId);
+            if (courseIndex === -1) {
+                showAlert('Course not found', 'error');
+                return;
+            }
+
+            const course = courses[courseIndex];
+            if (!course.assignments) course.assignments = [];
+
+            const fileData = fileInput.files[0] ? {
+                name: fileInput.files[0].name,
+                size: fileInput.files[0].size,
+                type: fileInput.files[0].type,
+                uploadedAt: new Date().toISOString()
+            } : null;
+
+            const linkData = linkInput.value.trim() ? linkInput.value.trim() : null;
+
+            const newAssignment = {
+                id: Date.now(),
+                title,
+                description,
+                courseId,
+                educatorId: currentUser.id,
+                file: fileData,
+                link: linkData,
+                status: 'active',
+                createdAt: new Date().toISOString()
+            };
+
+            course.assignments.push(newAssignment);
+            saveCourses(courses);
+            addActivityLog(`${currentUser.name} (Educator) added assignment "${title}" to course "${course.name}"`);
+            
+            document.getElementById('add-assignment-form').reset();
+            clearFilePreview();
+            loadEducatorData();
+            showAlert('Assignment added successfully!');
+        }
+    </script>
+</body>
+</html>
